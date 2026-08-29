@@ -1,0 +1,6 @@
+{
+  "name": "Personal Gemini Journal",
+  "description": "Secure, production-grade personal AI journal featuring multi-turn Gemini reflection, auto-summarization, Action Commitment Tracker, and zero-trust Firestore tenant isolation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

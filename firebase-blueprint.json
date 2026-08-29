@@ -1,0 +1,222 @@
+{
+  "entities": {
+    "Conversation": {
+      "title": "Conversation",
+      "description": "A journaling dialogue session containing prompt settings, tone, and metadata",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "The UID of the authenticated user"
+        },
+        "title": {
+          "type": "string",
+          "description": "Conversation topic title",
+          "maxLength": 200
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["reflection", "brainstorm", "planning", "idea_development"],
+          "description": "The reflective journaling mode"
+        },
+        "tone": {
+          "type": "string",
+          "enum": ["empathetic", "analytical", "socratic", "practical"],
+          "description": "AI conversational demeanor"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when session began"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of last interaction"
+        }
+      },
+      "required": ["userId", "title", "mode", "tone", "createdAt", "updatedAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "An individual user reflection or model response within a conversation",
+      "type": "object",
+      "properties": {
+        "conversationId": {
+          "type": "string",
+          "description": "Parent conversation ID"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Owner UID"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "model"],
+          "description": "Sender role"
+        },
+        "content": {
+          "type": "string",
+          "description": "Text body of the reflection or model reply",
+          "maxLength": 10000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp"
+        }
+      },
+      "required": ["conversationId", "userId", "role", "content", "createdAt"]
+    },
+    "Summary": {
+      "title": "Summary",
+      "description": "Structured AI synthesis of a journal conversation",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner UID"
+        },
+        "conversationId": {
+          "type": "string",
+          "description": "Source conversation ID"
+        },
+        "conversationTitle": {
+          "type": "string",
+          "description": "Snapshot title"
+        },
+        "narrativeOverview": {
+          "type": "string",
+          "description": "2-3 sentence overview"
+        },
+        "keyIdeas": {
+          "type": "array",
+          "description": "Key takeaways"
+        },
+        "reflections": {
+          "type": "array",
+          "description": "Emotional insights"
+        },
+        "decisions": {
+          "type": "array",
+          "description": "Decisions identified"
+        },
+        "actionItems": {
+          "type": "array",
+          "description": "Actionable next steps"
+        },
+        "unresolvedQuestions": {
+          "type": "array",
+          "description": "Open questions"
+        },
+        "usefulInsights": {
+          "type": "array",
+          "description": "Key shifts in mindset"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp"
+        }
+      },
+      "required": ["userId", "conversationId", "narrativeOverview", "createdAt"]
+    },
+    "Commitment": {
+      "title": "Commitment",
+      "description": "Action item extracted from journal reflections tracked through its lifecycle",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner UID"
+        },
+        "conversationId": {
+          "type": "string",
+          "description": "Source conversation ID"
+        },
+        "title": {
+          "type": "string",
+          "description": "Commitment title",
+          "maxLength": 300
+        },
+        "description": {
+          "type": "string",
+          "description": "Context description"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["identified", "planned", "in_progress", "completed"],
+          "description": "Current lifecycle state"
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["low", "medium", "high"],
+          "description": "Priority tier"
+        },
+        "originQuote": {
+          "type": "string",
+          "description": "Excerpt from user thoughts"
+        },
+        "targetDate": {
+          "type": "string",
+          "description": "Optional completion deadline"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "title", "status", "priority", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable client-side security event log",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner UID"
+        },
+        "action": {
+          "type": "string",
+          "description": "Security or application event name"
+        },
+        "details": {
+          "type": "string",
+          "description": "Sanitized metadata or event description"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "action", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Stores user journal conversations and mode configurations"
+    },
+    "/users/{userId}/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Stores individual dialogue turns"
+    },
+    "/users/{userId}/summaries/{summaryId}": {
+      "schema": { "$ref": "#/entities/Summary" },
+      "description": "Stores AI generated session summaries"
+    },
+    "/users/{userId}/commitments/{commitmentId}": {
+      "schema": { "$ref": "#/entities/Commitment" },
+      "description": "Stores action commitments and progress status"
+    },
+    "/users/{userId}/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Stores immutable audit events"
+    }
+  }
+}

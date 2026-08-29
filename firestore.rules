@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Default deny-all root rule for zero trust
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Tenant / User Isolation: strict ownership matching request.auth.uid
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+
+      // User Conversations
+      match /conversations/{conversationId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+
+        // Subcollection messages
+        match /messages/{messageId} {
+          allow read, write: if request.auth != null && request.auth.uid == userId;
+        }
+      }
+
+      // User Summaries
+      match /summaries/{summaryId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+
+      // Action Commitment Tracker (Enhancement)
+      match /commitments/{commitmentId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+
+      // User Settings / Preferences
+      match /settings/{settingId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+
+      // User Security Audit Logs (Client-side viewable personal audit trail)
+      match /auditLogs/{logId} {
+        allow read, create: if request.auth != null && request.auth.uid == userId;
+        allow update, delete: if false; // Immutable audit logs
+      }
+    }
+  }
+}
